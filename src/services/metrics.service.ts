@@ -18,7 +18,7 @@ export async function recordBlogMetric(
 
   const payload: BlogMetricPayload = {
     projectId:
-      process.env.NEXT_PUBLIC_METRICS_PROJECT_ID ?? 'clover-journal',
+      process.env.NEXT_PUBLIC_METRICS_PROJECT_ID || 'blog',
     eventType: input.eventType,
     path: input.path,
     articleId: input.articleId,

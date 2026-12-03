@@ -4,10 +4,11 @@ import { ArticleCard } from '@/components/articles/ArticleCard';
 import { FeaturedArticleCard } from '@/components/articles/FeaturedArticleCard';
 import { EditorialSidebar } from '@/components/layout/EditorialSidebar';
 import { HomeMetricsTracker } from '@/components/ui/HomeMetricsTracker';
-import { DEMO_AUTHOR } from '@/data/demo-articles';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { siteAuthor } from '@/config/site';
 import { getAllTagsService, getArticlesService, getCategoriesWithCountsService } from '@/services/blog.service';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const [recent, featured, popular, categories, tags] = await Promise.all([
@@ -35,9 +36,18 @@ export default async function HomePage() {
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
         <section className="space-y-6 lg:col-span-8">
           <div className="flex items-center justify-between gap-3"><h2 className="font-serif text-2xl font-bold">Últimas publicaciones</h2><Link href="/article" className="inline-flex items-center gap-1 text-sm font-semibold text-forest-800 hover:text-lavender-700 dark:text-sage-300">Ver todas <ArrowRight className="h-4 w-4" /></Link></div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">{latest.map((article) => <ArticleCard key={article.id} article={article} />)}</div>
+          {latest.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">{latest.map((article) => <ArticleCard key={article.id} article={article} />)}</div>
+          ) : !featuredArticle ? (
+            <EmptyState
+              title="Aún no hay publicaciones"
+              description="Cuando publiques artículos desde el panel administrativo del CMS, aparecerán aquí automáticamente."
+              actionLabel="Explorar categorías"
+              actionHref="/category"
+            />
+          ) : null}
         </section>
-        <aside className="lg:col-span-4"><EditorialSidebar categories={categories} popularArticles={popular.items} tags={tags} author={DEMO_AUTHOR} /></aside>
+        <aside className="lg:col-span-4"><EditorialSidebar categories={categories} popularArticles={popular.items} tags={tags} author={siteAuthor} /></aside>
       </div>
     </div>
   );

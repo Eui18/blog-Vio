@@ -1,21 +1,43 @@
+import { env } from '@/config/env';
 import type {
   BlogMetricPayload,
   MetricsAdapterContract,
 } from '@/types/integrations';
 
-/**
- * Adaptador de Metrics-API.
- * No envía información hasta verificar el endpoint real.
- */
+function resolveIngestUrl(): string {
+  const base = env.metricsApiBaseUrl;
+  if (!base) return '';
+  return base.endsWith('/api/v1/events') ? base : `${base}/api/v1/events`;
+}
+
 export const metricsAdapter: MetricsAdapterContract = {
   isConfigured() {
-    return (
-      process.env.NEXT_PUBLIC_METRICS_ENABLED === 'true' &&
-      Boolean(process.env.METRICS_API_URL)
-    );
+    return env.metricsEnabled && Boolean(env.metricsApiBaseUrl);
   },
 
-  async trackEvent(_payload: BlogMetricPayload): Promise<void> {
-    // Pendiente de confirmar el contrato real de Metrics-API.
+  async trackEvent(payload: BlogMetricPayload): Promise<void> {
+    const url = resolveIngestUrl();
+    if (!url) return;
+
+    const body = JSON.stringify({
+      site_id: payload.projectId === 'landing' ? 'landing' : 'blog',
+      page_path: payload.path.startsWith('/') ? payload.path : `/${payload.path}`,
+      event_type: payload.eventType,
+    });
+
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const sent = navigator.sendBeacon(
+        url,
+        new Blob([body], { type: 'application/json' }),
+      );
+      if (sent) return;
+    }
+
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true,
+    });
   },
 };
