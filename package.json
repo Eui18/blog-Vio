@@ -37,6 +37,7 @@
     "next": {
       "postcss": "^8.5.23"
     },
-    "jsdom": "25.0.1"
+    "jsdom": "25.0.1",
+    "html-encoding-sniffer": "4.0.0"
   }
 }
