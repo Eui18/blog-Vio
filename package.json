@@ -36,6 +36,7 @@
   "overrides": {
     "next": {
       "postcss": "^8.5.23"
-    }
+    },
+    "jsdom": "25.0.1"
   }
 }
